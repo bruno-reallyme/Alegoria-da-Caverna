@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Alegoria da Caverna - Platão</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=OpenDyslexic&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --fundo: #fdfdfd;
+      --texto: #222;
+      --azul: #4a90e2;
+      --dourado: #c9a441;
+      --terra: #b48a78;
+      --contraste-fundo: #111;
+      --contraste-texto: #eee;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Open Sans', sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      line-height: 1.6;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    #acessibilidade {
+      background: var(--azul);
+      color: white;
+      padding: 0.5rem 1rem;
+      display: flex;
+      justify-content: flex-end;
+      gap: 1rem;
+      z-index: 2000;
+    }
+
+    #acessibilidade button {
+      background: var(--dourado);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+
+    #acessibilidade button:hover {
+      background: #a88835;
+    }
+
+    header {
+      background: var(--azul);
+      color: white;
+      padding: 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    nav a {
+      color: white;
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: var(--dourado);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    section {
+      padding: 3rem 2rem;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    h2 {
+      color: var(--dourado);
+      margin-bottom: 1rem;
+      border-bottom: 2px solid var(--terra);
+      padding-bottom: 0.5rem;
+    }
+
+    .contraste {
+      background: var(--contraste-fundo);
+      color: var(--contraste-texto);
+    }
+
+    .contraste header, .contraste #acessibilidade {
+      background: black;
+      color: white;
+    }
+    
+    .contraste #acessibilidade button {
+      background: var(--dourado);
+    }
+
+    .dislexia {
+      font-family: 'OpenDyslexic', sans-serif;
+    }
+
+    footer {
+      background: var(--terra);
+      color: white;
+      text-align: center;
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+    }
+
+    th, td {
+      border: 1px solid var(--terra);
+      padding: 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background-color: var(--terra);
+      color: white;
+    }
+
+    .quiz-question {
+      margin: 1.5rem 0;
+      padding: 1.5rem;
+      border: 1px solid var(--terra);
+      border-radius: 8px;
+      background-color: #f9f9f9;
+      transition: background-color 0.3s;
+    }
+    
+    .contraste .quiz-question {
+      background-color: #222;
+    }
+
+    .quiz-feedback {
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+
+    .feedback-correct {
+      color: #28a745;
+    }
+
+    .feedback-incorrect {
+      color: #dc3545;
+    }
+    
+    .jornada-container {
+      display: none;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    #jornada-selecao {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 2rem;
+    }
+
+    #jornada-selecao select, #jornada-selecao button {
+        padding: 0.75rem 1.5rem;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    
+    #jornada-selecao select {
+        border: 1px solid var(--terra);
+        background-color: white;
+    }
+
+    #jornada-selecao button {
+        background-color: var(--azul);
+        color: white;
+        border: none;
+        transition: background-color 0.3s;
+    }
+
+    #jornada-selecao button:hover {
+      background-color: var(--dourado);
+    }
+
+    .cena {
+      border: 2px solid var(--azul);
+      border-radius: 12px;
+      padding: 2rem;
+      margin: 1rem 0;
+      display: none;
+      background-color: #eaf3ff;
+    }
+    
+    .contraste .cena {
+      background-color: #333;
+    }
+
+    .ativo {
+      display: block;
+    }
+
+    .cena h3 {
+      color: var(--azul);
+      border-bottom: 1px dashed var(--azul);
+      padding-bottom: 0.5rem;
+    }
+
+    .cena p, .cena textarea {
+      margin-bottom: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      margin-top: 0.5rem;
+      border-radius: 8px;
+      padding: 0.75rem;
+      border: 1px solid var(--terra);
+      resize: vertical;
+      font-size: 1em;
+    }
+
+    .navigation-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+    
+    .navigation-buttons button {
+      background-color: var(--terra);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    
+    .navigation-buttons button:hover {
+      background-color: #8c6a5a;
+    }
+    
+    #finalizacao {
+        display: none;
+        padding: 2rem;
+        border: 2px solid var(--dourado);
+        border-radius: 12px;
+        text-align: center;
+    }
+    
+    #finalizacao input {
+        width: 80%;
+        max-width: 400px;
+        padding: 0.75rem;
+        border: 1px solid var(--terra);
+        border-radius: 8px;
+        margin-top: 1rem;
+    }
+    
+    #finalizacao button {
+        margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="acessibilidade">
+    <button onclick="toggleContraste()">Contraste</button>
+    <button onclick="aumentarFonte()">A+</button>
+    <button onclick="diminuirFonte()">A-</button>
+    <button onclick="toggleDislexia()">Dislexia</button>
+    <button onclick="ativarLeitura()">Leitura</button>
+  </div>
+  
+  <header>
+    <div><strong>Alegoria da Caverna</strong></div>
+    <nav>
+      <a href="#" class="tab-link" data-tab="introducao">Início</a>
+      <a href="#" class="tab-link" data-tab="alegoria">A Alegoria</a>
+      <a href="#" class="tab-link" data-tab="platao">Platão</a>
+      <a href="#" class="tab-link" data-tab="republica">A República</a>
+      <a href="#" class="tab-link" data-tab="quiz">Quiz</a>
+      <a href="#" class="tab-link" data-tab="experiencia">Experiência</a>
+      <a href="#" class="tab-link" data-tab="creditos">Créditos</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="introducao" class="tab-content active">
+      <h2>A Alegoria da Caverna: Uma Jornada para a Verdade</h2>
+      <p>Bem-vindo à experiência interativa da <strong>Alegoria da Caverna</strong>. Aqui, você é convidado a mergulhar em uma das mais poderosas metáforas filosóficas de Platão, explorando conceitos como a natureza da realidade, a busca pelo conhecimento, o papel da educação e a libertação da ignorância. Prepare-se para refletir sobre seus próprios preconceitos e a forma como percebe o mundo.</p>
+    </section>
+
+    <section id="alegoria" class="tab-content">
+      <h2>O que é a Alegoria da Caverna?</h2>
+      <p>A <strong>Alegoria da Caverna</strong>, descrita por Platão em seu livro <em>A República</em>, é uma poderosa metáfora sobre a condição humana e o processo de conhecimento. Ela nos convida a refletir sobre a diferença entre a aparência e a realidade.</p>
+      <p>Imagine prisioneiros que viveram toda a vida acorrentados em uma caverna. Eles estão de frente para uma parede, vendo apenas sombras de objetos projetadas por uma fogueira que está atrás deles. Para esses prisioneiros, essas sombras são a única realidade. Acreditam que o que veem é o mundo verdadeiro, sem questionar o que está por trás.</p>
+      <p>Um dia, um prisioneiro é libertado. Ele se vira e, aos poucos, descobre que as sombras eram apenas reflexos e que a verdadeira realidade está fora da caverna. O caminho para a luz é doloroso e ofuscante, mas leva à verdade. A alegoria simboliza a jornada do filósofo que se liberta das ilusões do mundo sensível (as sombras) para alcançar o conhecimento verdadeiro do <strong>Mundo das Ideias</strong> (o mundo exterior iluminado pelo Sol).</p>
+      <p>Essa narrativa nos desafia a perguntar: o que consideramos realidade hoje é realmente o que parece ser? E o que estamos dispostos a fazer para buscar a verdade, mesmo que ela seja desconfortável?</p>
+    </section>
+
+    <section id="platao" class="tab-content">
+      <h2>Platão: O Mestre da Filosofia</h2>
+      <p>Nascido em Atenas por volta de 427 a.C., Platão (nome verdadeiro, Arístocles) foi um dos pensadores mais influentes da história ocidental. Discípulo de Sócrates e mestre de Aristóteles, ele fundou a Academia de Atenas, a primeira grande instituição de ensino superior da Europa. Sua filosofia, baseada em diálogos, explora temas como ética, política, metafísica e epistemologia.</p>
+      <p>Platão é o autor da "Teoria das Ideias", que postula a existência de um mundo perfeito e eterno de "Formas" ou "Ideias", do qual o nosso mundo sensível é apenas uma cópia imperfeita. Para ele, o conhecimento verdadeiro só pode ser alcançado pela razão, e não pelos sentidos, que nos levam a enganos.</p>
+
+      <h3>Informações sobre Platão</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Nascimento</th>
+            <th>Morte</th>
+            <th>Livros Principais</th>
+            <th>Teorias Principais</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Aproximadamente 427 a.C., Atenas, Grécia.</td>
+            <td>Aproximadamente 347 a.C.</td>
+            <td><em>A República</em>, <em>O Banquete</em>, <em>Fédon</em>, <em>Apologia de Sócrates</em>, <em>Timeu</em>.</td>
+            <td>Teoria das Ideias, Teoria da Reminiscência (Anamnese), o conceito de alma tripartida (razão, apetite, coragem).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="republica" class="tab-content">
+      <h2><em>A República</em>: A Cidade Ideal</h2>
+      <p><em>A República</em> (Politeía), a obra mais famosa de Platão, é um diálogo socrático composto por dez livros. Escrito por volta de 375 a.C., o livro explora uma vasta gama de temas, mas seu principal foco é a busca pela definição de <strong>justiça</strong> e a concepção de um <strong>Estado ideal</strong>.</p>
+      <p>Platão argumenta que a justiça na cidade é um reflexo da justiça na alma do indivíduo. Ele propõe uma sociedade dividida em três classes, com base na "alma" de cada pessoa:</p>
+      <ul>
+        <li>**Produtores (Alma de Bronze):** Artesãos e comerciantes, guiados pelo apetite e pelos desejos.</li>
+        <li>**Guardiões (Alma de Prata):** Guerreiros, guiados pela coragem e pela impulsividade.</li>
+        <li>**Filósofos-Reis (Alma de Ouro):** Governantes, guiados pela razão e pela sabedoria. Eles são os únicos preparados para governar, pois alcançaram a contemplação do Bem.</li>
+      </ul>
+      <p>O livro também aborda temas como a educação dos cidadãos, a crítica à democracia (que, segundo Platão, pode se corromper em tirania) e o papel da arte na sociedade. É em <em>A República</em> que encontramos a famosa <strong>Alegoria da Caverna</strong>, usada para ilustrar o processo educativo e a ascensão da alma em direção ao conhecimento.</p>
+    </section>
+
+    <section id="quiz" class="tab-content">
+      <h2>Quiz: Teste seus Conhecimentos</h2>
+      <p>Responda às perguntas abaixo para verificar seu entendimento sobre a Alegoria da Caverna e a filosofia de Platão. Não se preocupe em errar, o importante é refletir!</p>
+      <form id="quiz-form">
+        <div class="quiz-question">
+          <p>1. Na Alegoria da Caverna, o que as sombras projetadas na parede representam?</p>
+          <input type="radio" name="q1" value="A verdade última"> A verdade última<br>
+          <input type="radio" name="q1" value="O mundo das Ideias"> O mundo das Ideias<br>
+          <input type="radio" name="q1" value="As ilusões ou a falsa realidade"> As ilusões ou a falsa realidade<br>
+          <input type="radio" name="q1" value="O conhecimento científico"> O conhecimento científico<br>
+          <p class="quiz-feedback" id="feedback-q1"></p>
+        </div>
+        <div class="quiz-question">
+          <p>2. Quem Platão associa à figura do prisioneiro que se liberta e retorna à caverna?</p>
+          <input type="radio" name="q2" value="Um poeta"> Um poeta<br>
+          <input type="radio" name="q2" value="Um guerreiro"> Um guerreiro<br>
+          <input type="radio" name="q2" value="Um filósofo"> Um filósofo<br>
+          <input type="radio" name="q2" value="Um político"> Um político<br>
+          <p class="quiz-feedback" id="feedback-q2"></p>
+        </div>
+        <div class="quiz-question">
+          <p>3. Na Alegoria, o que a luz do sol simboliza?</p>
+          <input type="radio" name="q3" value="A opinião popular"> A opinião popular<br>
+          <input type="radio" name="q3" value="A busca por riqueza"> A busca por riqueza<br>
+          <input type="radio" name="q3" value="A Verdade e a Ideia do Bem"> A Verdade e a Ideia do Bem<br>
+          <input type="radio" name="q3" value="A luz artificial da fogueira"> A luz artificial da fogueira<br>
+          <p class="quiz-feedback" id="feedback-q3"></p>
+        </div>
+        <div class="quiz-question">
+          <p>4. Em qual de suas obras Platão descreve a Alegoria da Caverna?</p>
+          <input type="radio" name="q4" value="O Banquete"> O Banquete<br>
+          <input type="radio" name="q4" value="A República"> A República<br>
+          <input type="radio" name="q4" value="Apologia de Sócrates"> Apologia de Sócrates<br>
+          <input type="radio" name="q4" value="Fédon"> Fédon<br>
+          <p class="quiz-feedback" id="feedback-q4"></p>
+        </div>
+        <button type="button" onclick="avaliarQuiz()">Enviar Respostas</button>
+      </form>
+    </section>
+
+    <section id="experiencia" class="tab-content">
+      <h2>A Experiência Guiada da Caverna</h2>
+      <p>Participe de uma jornada interativa para vivenciar os diferentes caminhos da Alegoria. Escolha a sua perspectiva e prepare-se para refletir sobre cada etapa.</p>
+      <div id="jornada-selecao">
+        <label for="jornada-select">Selecione uma Jornada:</label>
+        <select id="jornada-select">
+          <option value="">-- Escolha uma opção --</option>
+          <option value="libertador">O Libertador</option>
+          <option value="cetico">O Cético</option>
+          <option value="caverna">A Caverna</option>
+        </select>
+        <button onclick="iniciarJornada()">Iniciar Jornada</button>
+      </div>
+
+      <div id="jornada-container" class="jornada-container">
+        <div id="jornada-libertador" class="jornada">
+          <div id="lib-cena1" class="cena ativo">
+            <h3>Cena 1: A Prisão e a Ilusão</h3>
+            <p>"Você está acorrentado desde o nascimento, junto a outros. À sua frente, na parede da caverna, sombras de figuras se movem, projetadas pela fogueira atrás de você. Elas são a única realidade que você conhece. Você e seus companheiros dão nomes a essas sombras e as discutem como se fossem a vida em si."</p>
+            <label><strong>Reflita:</strong> Quais "sombras" ou ilusões você acredita que a sociedade aceita como realidade hoje em dia?</label>
+            <textarea id="lib-resp1"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('lib-cena2', 'libertador')">Próxima</button>
+            </div>
+          </div>
+          <div id="lib-cena2" class="cena">
+            <h3>Cena 2: O Incômodo da Verdade</h3>
+            <p>"De repente, uma das correntes se rompe. Você sente a dor e a dificuldade de se mover, e a luz da fogueira machuca seus olhos. Você vê as figuras e a fogueira, percebendo que as sombras eram apenas reflexos. É um momento de choque e desconforto, onde o que era certo se desfaz."</p>
+            <label><strong>Reflita:</strong> Qual foi a última vez que você teve que enfrentar uma "verdade" que desconstruiu uma crença sua, causando desconforto?</label>
+            <textarea id="lib-resp2"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('lib-cena1', 'libertador')">Anterior</button>
+              <button onclick="proximaCena('lib-cena3', 'libertador')">Próxima</button>
+            </div>
+          </div>
+          <div id="lib-cena3" class="cena">
+            <h3>Cena 3: A Ascensão e a Iluminação</h3>
+            <p>"Você continua a jornada para fora da caverna. O sol, a fonte da luz e da verdade, ofusca sua visão a princípio. Aos poucos, seus olhos se acostumam, e você enxerga o mundo real em toda a sua beleza e complexidade. Você compreende que o mundo exterior é o mundo das Ideias, a fonte do conhecimento verdadeiro."</p>
+            <label><strong>Reflita:</strong> O que, para você, representa o "mundo exterior" ou o estado de iluminação do conhecimento?</label>
+            <textarea id="lib-resp3"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('lib-cena2', 'libertador')">Anterior</button>
+              <button onclick="proximaCena('lib-cena4', 'libertador')">Próxima</button>
+            </div>
+          </div>
+          <div id="lib-cena4" class="cena">
+            <h3>Cena 4: O Retorno e o Desafio</h3>
+            <p>"Com a verdade em mãos, você sente o dever de voltar e libertar os outros prisioneiros. Ao entrar na caverna, você não consegue mais ver no escuro, e os prisioneiros, acostumados com as sombras, o ridicularizam e o rejeitam, sem acreditar na sua loucura. Se tivessem oportunidade, eles o matariam."</p>
+            <label><strong>Reflita:</strong> Por que é tão difícil para as pessoas aceitarem uma nova realidade, mesmo quando confrontadas com a verdade?</label>
+            <textarea id="lib-resp4"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('lib-cena3', 'libertador')">Anterior</button>
+              <button onclick="finalizarJornada('libertador')">Finalizar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="jornada-cetico" class="jornada">
+          <div id="cet-cena1" class="cena ativo">
+            <h3>Cena 1: A Negação e a Zona de Conforto</h3>
+            <p>"Você ouve rumores sobre um mundo lá fora, mas prefere não acreditar. As sombras são seguras e familiares. Questionar a realidade que você sempre conheceu é assustador, e a ideia de luz e verdade parece apenas uma loucura de quem fugiu."</p>
+            <label><strong>Reflita:</strong> Que medos ou inseguranças nos levam a rejeitar o que é desconhecido ou diferente?</label>
+            <textarea id="cet-resp1"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cet-cena2', 'cetico')">Próxima</button>
+            </div>
+          </div>
+          <div id="cet-cena2" class="cena">
+            <h3>Cena 2: A Permanência na Escuridão</h3>
+            <p>"Você vê que um dos seus companheiros retorna, falando sobre um mundo lá fora. A visão dele, que não consegue mais enxergar as sombras com clareza, reforça sua decisão de permanecer. Por que arriscar a dor e o desconforto por algo incerto? A segurança da caverna é a sua prioridade."</p>
+            <label><strong>Reflita:</strong> Em que situações o "conforto" da rotina nos impede de buscar algo novo, mesmo que possa ser melhor?</label>
+            <textarea id="cet-resp2"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cet-cena1', 'cetico')">Anterior</button>
+              <button onclick="proximaCena('cet-cena3', 'cetico')">Próxima</button>
+            </div>
+          </div>
+          <div id="cet-cena3" class="cena">
+            <h3>Cena 3: A Justificativa e a Conformidade</h3>
+            <p>"Você e os outros prisioneiros se unem para reforçar a crença de que a caverna é o único mundo. Aquele que voltou é um louco, e a ideia de um "exterior" é perigosa. Vocês criam justificativas para a sua permanência, reafirmando uns aos outros que a vida nas sombras é a única vida possível."</p>
+            <label><strong>Reflita:</strong> Como a opinião do grupo pode nos influenciar a ignorar ou desvalorizar a busca individual pela verdade?</label>
+            <textarea id="cet-resp3"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cet-cena2', 'cetico')">Anterior</button>
+              <button onclick="proximaCena('cet-cena4', 'cetico')">Próxima</button>
+            </div>
+          </div>
+          <div id="cet-cena4" class="cena">
+            <h3>Cena 4: A Consequência e a Ilusão Reforçada</h3>
+            <p>"Com o tempo, o prisioneiro libertado é esquecido. As histórias sobre o mundo exterior se tornam lendas ridicularizadas. Sua mente se fecha ainda mais, e a escuridão da caverna não é mais percebida como uma prisão, mas como o seu mundo. A ilusão se tornou sua única e completa realidade."</p>
+            <label><strong>Reflita:</strong> Em quais aspectos da vida a ignorância pode, ironicamente, parecer mais confortável do que o conhecimento?</label>
+            <textarea id="cet-resp4"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cet-cena3', 'cetico')">Anterior</button>
+              <button onclick="finalizarJornada('cetico')">Finalizar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="jornada-caverna" class="jornada">
+          <div id="cav-cena1" class="cena ativo">
+            <h3>Cena 1: Os Sentidos Limitados</h3>
+            <p>"O eco das correntes e dos sons distantes é a única trilha sonora. Você ouve as vozes dos manipuladores atrás da fogueira e as atribui às sombras na parede. Seu mundo é construído apenas pelo que seus sentidos limitados percebem, sem desconfiar que há uma realidade além da sua visão."</p>
+            <label><strong>Reflita:</strong> De que forma a tecnologia, a mídia ou outras fontes de informação podem criar "sombras" para nós hoje?</label>
+            <textarea id="cav-resp1"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cav-cena2', 'caverna')">Próxima</button>
+            </div>
+          </div>
+          <div id="cav-cena2" class="cena">
+            <h3>Cena 2: A Fogueira e o Engano</h3>
+            <p>"As sombras dançam nas paredes, manipuladas por aqueles que controlam o fogo. Você acredita que a "realidade" é um reflexo das narrativas que lhe são apresentadas. O engano se torna tão comum que a própria ideia de que possa ser uma farsa se torna absurda."</p>
+            <label><strong>Reflita:</strong> Como as narrativas controladas podem distorcer nossa percepção do que é verdadeiro?</label>
+            <textarea id="cav-resp2"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cav-cena1', 'caverna')">Anterior</button>
+              <button onclick="proximaCena('cav-cena3', 'caverna')">Próxima</button>
+            </div>
+          </div>
+          <div id="cav-cena3" class="cena">
+            <h3>Cena 3: O Vazio e o Silêncio</h3>
+            <p>"Em um momento de silêncio, o eco das correntes cessa. O vazio da caverna se torna perceptível. Por um instante, você sente que há algo faltando, algo além do que você conhece. É um momento de intuição, a primeira rachadura na sua realidade artificial, antes que o som e as sombras retornem."</p>
+            <label><strong>Reflita:</strong> Qual o papel da intuição ou de momentos de silêncio na sua busca por um conhecimento mais profundo?</label>
+            <textarea id="cav-resp3"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cav-cena2', 'caverna')">Anterior</button>
+              <button onclick="proximaCena('cav-cena4', 'caverna')">Próxima</button>
+            </div>
+          </div>
+          <div id="cav-cena4" class="cena">
+            <h3>Cena 4: A Semente da Dúvida</h3>
+            <p>"Um som incomum, um deslize de quem manipula as sombras, quebra a ilusão por um breve segundo. Você percebe que as figuras não são perfeitas e eternas, mas criadas por algo. Essa falha se torna uma semente de dúvida em sua mente. O que mais está sendo escondido de você?"</p>
+            <label><strong>Reflita:</strong> Que "falhas" ou inconsistências no mundo moderno podem levar à sua própria busca por verdades mais profundas?</label>
+            <textarea id="cav-resp4"></textarea>
+            <div class="navigation-buttons">
+              <button onclick="proximaCena('cav-cena3', 'caverna')">Anterior</button>
+              <button onclick="finalizarJornada('caverna')">Finalizar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="finalizacao">
+          <h3>Jornada Concluída!</h3>
+          <p>Suas reflexões foram salvas. Para gerar o PDF, por favor, insira seu nome completo abaixo.</p>
+          <input type="text" id="nome-usuario" placeholder="Nome Completo">
+          <button onclick="gerarPDF()">Baixar PDF</button>
+      </div>
+    </section>
+
+    <section id="creditos" class="tab-content">
+      <h2>Créditos</h2>
+      <p>Projeto idealizado e desenvolvido por <strong>Bruno Reallyme</strong>.</p>
+      <p>Este trabalho é uma adaptação educativa da obra de Platão para fins de aprendizado e reflexão.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 - Experiência Interativa da Alegoria da Caverna</p>
+  </footer>
+
+  <script>
+    let contraste = false;
+    let dislexia = false;
+    let tamanhoFonte = 1;
+    let jornadaAtual = "";
+    
+    // Acessibilidade
+    function toggleContraste() {
+      contraste = !contraste;
+      document.body.classList.toggle('contraste', contraste);
+    }
+    function aumentarFonte() {
+      tamanhoFonte += 0.1;
+      document.body.style.fontSize = tamanhoFonte + "em";
+    }
+    function diminuirFonte() {
+      tamanhoFonte = Math.max(0.8, tamanhoFonte - 0.1);
+      document.body.style.fontSize = tamanhoFonte + "em";
+    }
+    function toggleDislexia() {
+      dislexia = !dislexia;
+      document.body.classList.toggle('dislexia', dislexia);
+    }
+    function ativarLeitura() {
+      document.querySelectorAll("p, th, td, label, h2, h3").forEach(el => {
+        el.onclick = () => {
+          let utter = new SpeechSynthesisUtterance(el.innerText);
+          utter.lang = "pt-BR";
+          speechSynthesis.speak(utter);
+        };
+      });
+      alert("Leitor de tela ativado. Clique em qualquer texto para ouvir a leitura.");
+    }
+    
+    // Navegação por abas
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabLinks = document.querySelectorAll(".tab-link");
+      tabLinks.forEach(link => {
+        link.addEventListener("click", (e) => {
+          e.preventDefault();
+          const tabId = link.getAttribute("data-tab");
+          document.querySelectorAll(".tab-content").forEach(tab => tab.classList.remove("active"));
+          document.getElementById(tabId).classList.add("active");
+        });
+      });
+    });
+
+    // Quiz
+    function avaliarQuiz() {
+      const respostasCorretas = {
+        q1: "As ilusões ou a falsa realidade",
+        q2: "Um filósofo",
+        q3: "A Verdade e a Ideia do Bem",
+        q4: "A República"
+      };
+
+      for (let q in respostasCorretas) {
+        const respostaUsuario = document.querySelector(`input[name="${q}"]:checked`);
+        const feedbackEl = document.getElementById(`feedback-${q}`);
+        
+        if (respostaUsuario && respostaUsuario.value === respostasCorretas[q]) {
+          feedbackEl.innerText = "Correto!";
+          feedbackEl.className = "quiz-feedback feedback-correct";
+        } else {
+          feedbackEl.innerText = "Incorreto. A resposta correta é: " + respostasCorretas[q] + ".";
+          feedbackEl.className = "quiz-feedback feedback-incorrect";
+        }
+      }
+    }
+
+    // Experiência Guiada
+    function iniciarJornada() {
+      const tipo = document.getElementById('jornada-select').value;
+      if (!tipo) {
+        alert("Por favor, selecione uma jornada para começar.");
+        return;
+      }
+
+      jornadaAtual = tipo;
+      
+      document.querySelectorAll(".jornada").forEach(j => j.style.display = "none");
+      document.getElementById("jornada-container").style.display = "block";
+      document.getElementById("finalizacao").style.display = "none";
+      
+      const jornada = document.getElementById(`jornada-${tipo}`);
+      jornada.style.display = "block";
+      
+      const primeiraCena = jornada.querySelector(".cena");
+      document.querySelectorAll(".cena").forEach(c => c.classList.remove("ativo"));
+      primeiraCena.classList.add("ativo");
+      
+      narrarCena(primeiraCena.querySelector("p").innerText);
+    }
+
+    function proximaCena(idCena, idJornada) {
+      document.querySelectorAll(`#jornada-${idJornada} .cena`).forEach(c => c.classList.remove("ativo"));
+      const proxima = document.getElementById(idCena);
+      if (proxima) {
+        proxima.classList.add("ativo");
+        narrarCena(proxima.querySelector("p").innerText);
+      }
+    }
+    
+    function finalizarJornada(tipo) {
+        jornadaAtual = tipo;
+        document.getElementById("jornada-container").style.display = "none";
+        document.getElementById("finalizacao").style.display = "block";
+    }
+
+    function narrarCena(texto) {
+      const utter = new SpeechSynthesisUtterance(texto);
+      utter.lang = "pt-BR";
+      speechSynthesis.speak(utter);
+    }
+    
+    // Geração de PDF
+    function gerarPDF() {
+      const nomeUsuario = document.getElementById('nome-usuario').value;
+      if (nomeUsuario.trim() === "") {
+          alert("Por favor, insira seu nome completo para gerar o PDF.");
+          return;
+      }
+      
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.setFont("helvetica");
+      doc.setFontSize(18);
+      
+      const title = `Minhas Reflexões - Jornada ${jornadaAtual.toUpperCase()}`;
+      doc.text(title, 10, 20);
+      doc.setFontSize(14);
+      doc.text(`Nome: ${nomeUsuario}`, 10, 30);
+
+      let y = 40;
+      doc.setFontSize(12);
+
+      const cenarios = {
+        libertador: ["A Prisão e a Ilusão", "O Incômodo da Verdade", "A Ascensão e a Iluminação", "O Retorno e o Desafio"],
+        cetico: ["A Negação e a Zona de Conforto", "A Permanência na Escuridão", "A Justificativa e a Conformidade", "A Consequência e a Ilusão Reforçada"],
+        caverna: ["Os Sentidos Limitados", "A Fogueira e o Engano", "O Vazio e o Silêncio", "A Semente da Dúvida"]
+      };
+
+      cenarios[jornadaAtual].forEach((cenaTitulo, idx) => {
+        const campoId = `${jornadaAtual.substring(0, 3)}-resp${idx + 1}`;
+        const campo = document.getElementById(campoId);
+        const resposta = campo ? campo.value : "Sem resposta.";
+        
+        y += 15;
+        doc.setFontSize(14);
+        doc.text(`Cena ${idx + 1}: ${cenaTitulo}`, 10, y);
+        y += 8;
+
+        doc.setFontSize(12);
+        const textoFormatado = doc.splitTextToSize(resposta, 180);
+        doc.text(textoFormatado, 10, y);
+        y += (textoFormatado.length * 7) + 5;
+      });
+
+      doc.save(`jornada_${jornadaAtual}_${nomeUsuario.replace(/\s/g, '_')}.pdf`);
+    }
+  </script>
+</body>
+</html>
